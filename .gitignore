@@ -1,0 +1,14 @@
+# Секреты: логин и пароль PetKit, пароль панели (образец — .env.example)
+.env
+.env.*
+!.env.example
+
+# Данные панели — только на сервере, в репозиторий не попадают:
+#   config.json — логин и пароль PetKit, токен бота, хеш пароля панели, ключ сессий
+#   initial_password.txt — первый пароль панели открытым текстом
+#   tls/ — закрытый ключ сертификата
+#   media/, media.json, history.json, alerts.json, live/, feed-plan-backup/ — записи и история
+data/
+
+node_modules/
+*.log

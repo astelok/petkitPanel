@@ -1,0 +1,17 @@
+[Unit]
+Description=PetKit panel (live, archive, Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/petkit-panel
+ExecStart=/usr/bin/node /opt/petkit-panel/server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+# Сервер на 1 ГБ: не даём Node разрастись
+Environment=NODE_OPTIONS=--max-old-space-size=256
+
+[Install]
+WantedBy=multi-user.target

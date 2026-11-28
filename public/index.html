@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#0f1115" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="PetKit" />
+        <title>PetKit — камеры</title>
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/icon-180.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="stylesheet" href="/style.css" />
+    </head>
+    <body>
+        <div id="login" class="login hidden">
+            <form id="loginForm" class="card login-card">
+                <h1>🐾 PetKit</h1>
+                <input type="password" id="loginPass" placeholder="Пароль" autocomplete="current-password" required autofocus />
+                <button type="submit">Войти</button>
+                <div id="loginErr" class="err"></div>
+            </form>
+        </div>
+
+        <div id="app" class="hidden">
+            <header>
+                <div class="brand">🐾 PetKit</div>
+                <nav id="tabs">
+                    <button data-tab="cams" class="active">Камеры</button>
+                    <button data-tab="health">Здоровье</button>
+                    <button data-tab="media">Записи</button>
+                    <button data-tab="settings">Настройки</button>
+                    <button data-tab="logs">Журнал</button>
+                </nav>
+                <div id="status" class="status"></div>
+                <button id="logout" class="ghost small">Выйти</button>
+            </header>
+
+            <main>
+                <section id="tab-cams">
+                    <div class="toolbar">
+                        <button id="allLive">Все в эфир</button>
+                        <button id="stopAll" class="ghost">Остановить все</button>
+                        <button id="syncNow" class="ghost">Синхронизировать</button>
+                        <div id="notice"></div>
+                    </div>
+                    <div id="cams" class="cams"></div>
+                </section>
+
+                <section id="tab-health" class="hidden">
+                    <div id="hAlerts"></div>
+                    <h2 class="section-title">Питомцы</h2>
+                    <div id="hPets" class="health-grid"></div>
+                    <p id="hPetsNote" class="muted small"></p>
+                    <h2 class="section-title">Устройства</h2>
+                    <div id="hDevices" class="health-grid"></div>
+                    <p id="hNote" class="muted small"></p>
+                </section>
+
+                <section id="tab-media" class="hidden">
+                    <div class="toolbar">
+                        <select id="fDevice"><option value="">Все устройства</option></select>
+                        <select id="fType"><option value="">Все события</option></select>
+                        <select id="fPeriod">
+                            <option value="1">Сутки</option>
+                            <option value="7">Неделя</option>
+                            <option value="">Всё время</option>
+                        </select>
+                        <input type="date" id="fDate" title="Записи за день" />
+                        <button id="fDateClear" class="ghost small hidden" title="Сбросить дату">✕</button>
+                        <label class="chk"><input type="checkbox" id="fVideo" /> только видео</label>
+                        <span id="mediaCount" class="muted"></span>
+                    </div>
+                    <div id="media" class="media-grid"></div>
+                    <div class="center"><button id="more" class="ghost hidden">Показать ещё</button></div>
+                </section>
+
+                <section id="tab-settings" class="hidden">
+                    <div class="settings">
+                        <form id="sPetkit" class="card">
+                            <h2>Аккаунт PetKit</h2>
+                            <p class="muted small">PetKit держит одну сессию на аккаунт: вход отсюда выкинет приложение на телефоне. Лучше отдельный аккаунт, на который расшарены устройства.</p>
+                            <label>Email или телефон <input name="username" autocomplete="off" /></label>
+                            <label>Пароль <input name="password" type="password" autocomplete="new-password" placeholder="не менять" /></label>
+                            <div class="row">
+                                <label>Регион <input name="region" placeholder="RU" /></label>
+                                <label>Часовой пояс <input name="timezone" placeholder="Europe/Moscow" /></label>
+                            </div>
+                            <button type="submit">Сохранить</button>
+                            <span class="msg"></span>
+                        </form>
+
+                        <form id="sTelegram" class="card">
+                            <h2>Telegram</h2>
+                            <label class="chk"><input type="checkbox" name="enabled" /> Отправлять записи в Telegram</label>
+                            <label>Токен бота (от @BotFather) <input name="token" autocomplete="off" spellcheck="false" /></label>
+                            <div class="row end">
+                                <label>Chat ID <input name="chatId" autocomplete="off" /></label>
+                                <button type="button" id="tgFind" class="ghost">Найти чат</button>
+                                <button type="button" id="tgTest" class="ghost">Тест</button>
+                            </div>
+                            <p class="muted small">Чтобы найти чат: напишите боту любое сообщение (или добавьте его в группу) и нажмите «Найти чат».</p>
+                            <div id="tgChats" class="chips"></div>
+                            <h3>Какие события присылать</h3>
+                            <div id="tgEvents" class="checks"></div>
+                            <h3>С каких устройств</h3>
+                            <div id="tgDevices" class="checks"></div>
+                            <label class="chk"><input type="checkbox" name="photoFallback" /> Если видео нет (нет Care+ или не появилось) — прислать снимок</label>
+                            <button type="submit">Сохранить</button>
+                            <span class="msg"></span>
+                        </form>
+
+                        <form id="sSync" class="card">
+                            <h2>Архив</h2>
+                            <p class="muted small">Раз в N минут панель забирает новые события и сохраняет видео в mp4. Отмеченные ниже частые события удаляются раньше общего срока.</p>
+                            <div class="row">
+                                <label>Проверять каждые, мин <input name="intervalMin" type="number" min="1" max="720" /></label>
+                                <label>Хранить, дней <input name="retentionDays" type="number" min="1" max="3650" /></label>
+                            </div>
+                            <div class="row">
+                                <label>Держать свободными, ГБ <input name="minFreeGb" type="number" min="0.2" step="0.1" /></label>
+                                <label>Ждать видео из облака, ч <input name="videoWaitHours" type="number" min="1" max="23" /></label>
+                            </div>
+                            <h3>Частые события удалять раньше</h3>
+                            <label>Через, ч <input name="shortHours" type="number" min="1" max="720" /></label>
+                            <div id="shortEvents" class="checks"></div>
+                            <button type="submit">Сохранить</button>
+                            <span class="msg"></span>
+                            <div id="sysInfo" class="muted small sysinfo"></div>
+                        </form>
+
+                        <form id="sHealth" class="card">
+                            <h2>Тревоги</h2>
+                            <p class="muted small">Панель следит по истории событий и пишет в тот же Telegram-чат. 0 — не следить.</p>
+                            <label class="chk"><input type="checkbox" name="telegram" /> Присылать тревоги в Telegram</label>
+                            <div class="row">
+                                <label>Не ходил в лоток дольше, ч <input name="noToiletHours" type="number" min="0" max="168" /></label>
+                                <label>Ходил в лоток за сутки чаще, раз <input name="manyToiletPerDay" type="number" min="0" max="50" /></label>
+                            </div>
+                            <div class="row">
+                                <label>Вес изменился больше чем на, % <input name="weightChangePct" type="number" min="0" max="50" /></label>
+                                <label>К поилке не подходили, ч <input name="noDrinkHours" type="number" min="0" max="168" /></label>
+                            </div>
+                            <div class="row">
+                                <label>У кормушки никто не ел, ч <input name="noEatHours" type="number" min="0" max="168" /></label>
+                                <label>Устройство не в сети, мин <input name="offlineMinutes" type="number" min="0" max="1440" /></label>
+                            </div>
+                            <div class="row">
+                                <label>Нет связи с PetKit, мин <input name="syncFailMinutes" type="number" min="0" max="1440" /></label>
+                            </div>
+                            <label class="chk"><input type="checkbox" name="deviceWarnings" /> Нет корма, мало воды, полный бак лотка и прочее</label>
+                            <button type="submit">Сохранить</button>
+                            <span class="msg"></span>
+                        </form>
+
+                        <form id="sPassword" class="card">
+                            <h2>Пароль панели</h2>
+                            <label>Текущий <input name="current" type="password" autocomplete="current-password" required /></label>
+                            <label>Новый (от 8 символов) <input name="next" type="password" autocomplete="new-password" minlength="8" required /></label>
+                            <button type="submit">Сменить</button>
+                            <span class="msg"></span>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="tab-logs" class="hidden">
+                    <pre id="logs" class="logs"></pre>
+                </section>
+            </main>
+        </div>
+
+        <div id="modal" class="modal hidden">
+            <div class="modal-body">
+                <button class="modal-close ghost" id="modalClose" title="Закрыть (Esc)">✕</button>
+                <div id="modalMedia" class="modal-media"></div>
+                <div class="modal-foot">
+                    <div id="modalInfo"></div>
+                    <div class="actions">
+                        <div id="mSpeed" class="seg" title="Скорость">
+                            <button class="ghost" data-rate="1">×1</button>
+                            <button class="ghost" data-rate="2">×2</button>
+                            <button class="ghost" data-rate="4">×4</button>
+                        </div>
+                        <button id="mPrev" class="ghost" title="Предыдущая (←)">←</button>
+                        <button id="mNext" class="ghost" title="Следующая (→)">→</button>
+                        <a id="mDownload" class="btn ghost" href="#">Скачать</a>
+                        <button id="mTelegram" class="ghost">В Telegram</button>
+                        <button id="mDelete" class="ghost danger">Удалить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="feedModal" class="modal hidden">
+            <div class="modal-body sheet">
+                <button class="modal-close ghost" id="feedClose" title="Закрыть (Esc)">✕</button>
+                <h2 id="feedTitle">Кормление</h2>
+
+                <section class="feed-block">
+                    <h3>Покормить сейчас</h3>
+                    <div id="feedNow" class="feed-now"></div>
+                    <span id="feedNowMsg" class="msg"></span>
+                </section>
+
+                <section class="feed-block">
+                    <h3>Сегодня</h3>
+                    <div id="feedToday" class="feed-today"></div>
+                </section>
+
+                <section class="feed-block">
+                    <div class="feed-head">
+                        <h3>Расписание</h3>
+                        <label class="chk"><input type="checkbox" id="planPaused" /> на паузе</label>
+                    </div>
+                    <p id="planLegend" class="muted small"></p>
+                    <div id="planRows" class="plan-rows"></div>
+                    <div class="toolbar">
+                        <button id="planAdd" class="ghost small">+ Кормление</button>
+                        <span class="grow"></span>
+                        <button id="planSave">Сохранить расписание</button>
+                    </div>
+                    <span id="planMsg" class="msg"></span>
+                    <p class="muted small">Порции — как в приложении PetKit. Между кормлениями в один день — не меньше 5 минут. Перед сохранением панель делает копию прежнего расписания.</p>
+                </section>
+            </div>
+        </div>
+
+        <div id="tip" class="tip hidden"></div>
+
+        <script type="module" src="/app.js"></script>
+    </body>
+</html>
