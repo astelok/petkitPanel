@@ -26,8 +26,8 @@
         </div>
 
         <div id="app" class="hidden">
-            <header>
-                <div class="brand">🐾 PetKit</div>
+            <aside class="side">
+                <div class="brand"><img src="/icon.svg" alt="" /> PetKit</div>
                 <nav id="tabs">
                     <button data-tab="cams" class="active">Камеры</button>
                     <button data-tab="health">Здоровье</button>
@@ -35,18 +35,20 @@
                     <button data-tab="settings">Настройки</button>
                     <button data-tab="logs">Журнал</button>
                 </nav>
-                <div id="status" class="status"></div>
-                <button id="logout" class="ghost small">Выйти</button>
-            </header>
+                <div class="side-actions">
+                    <button id="allLive">▶ Все в эфир</button>
+                    <button id="stopAll" class="ghost">■ Остановить все</button>
+                    <button id="syncNow" class="ghost">⟳ Синхронизировать</button>
+                </div>
+                <div id="notice"></div>
+                <div class="side-foot">
+                    <div id="status" class="status"></div>
+                    <button id="logout" class="ghost small">Выйти</button>
+                </div>
+            </aside>
 
             <main>
                 <section id="tab-cams">
-                    <div class="toolbar">
-                        <button id="allLive">Все в эфир</button>
-                        <button id="stopAll" class="ghost">Остановить все</button>
-                        <button id="syncNow" class="ghost">Синхронизировать</button>
-                        <div id="notice"></div>
-                    </div>
                     <div id="cams" class="cams"></div>
                 </section>
 

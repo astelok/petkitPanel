@@ -170,7 +170,7 @@ function renderStatus() {
     if (s.lastError) parts.push('<span class="bad">ошибка синхронизации</span>')
     if (state.disk) parts.push(`свободно ${fmtBytes(state.disk.free)}`)
     parts.push(`записей ${state.store.total}`)
-    $('#status').innerHTML = parts.join(' · ')
+    setHtml($('#status'), parts.map((p) => `<span>${p}</span>`).join(''))
 }
 
 function renderNotice() {
@@ -614,6 +614,7 @@ function stopAllLive(beacon) {
 }
 
 $('#allLive').addEventListener('click', () => {
+    openTab('cams') // кнопка в боковом меню — эфир смотрят на «Камерах»
     for (const d of state?.devices ?? []) startLive(d.deviceId)
 })
 $('#stopAll').addEventListener('click', () => stopAllLive(false))
